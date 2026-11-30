@@ -620,6 +620,13 @@ jobs:
 
           make install-infra PLATFORM=openshift PROFILE="${BMAAS_PROFILE}" NS="${INSTALLER_NAMESPACE}"
 
+      # The netbox install needs the BMH namespace to exist.
+      - name: Create the BMH namespace
+        if: inputs.inventory-backend == 'netbox'
+        env:
+          KUBECONFIG: ${{ runner.temp }}/kubeconfig
+        run: oc create namespace ${{ inputs.bmh-namespace }} --dry-run=client -o yaml | oc apply -f -
+
       - name: Install OSAC
         env:
           KUBECONFIG: ${{ runner.temp }}/kubeconfig

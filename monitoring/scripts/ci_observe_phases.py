@@ -404,6 +404,7 @@ _STEP_PHASE = {
     "boot cluster clone": "cluster",
     "prepare cluster prerequisites": "cluster",
     "activate ironic": "cluster",
+    "create the bmh namespace": "cluster",
     "setup virtual baremetalhosts": "cluster",
     "setup virtual netbox devices": "cluster",
     "setup caas agent": "cluster",
