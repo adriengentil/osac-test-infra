@@ -63,7 +63,7 @@ def test_the_dashboard_is_in_the_ci_fleet_folder_and_has_a_stable_identity() -> 
     name = "autopilot.json"
     assert not name.startswith("ci-observe-"), "ci-observe-* is copied to another folder"
     assert (DASHBOARDS_DIR / name).exists()
-    assert DASHBOARD["uid"] == "osac-autopilot" and DASHBOARD["title"] == "Autopilot Service"
+    assert DASHBOARD["uid"] == "osac-autopilot" and DASHBOARD["title"] == "CI Fleet — Autopilot Service"
     assert {"osac", "ci", "autopilot"} <= set(DASHBOARD["tags"])
     assert DASHBOARD["schemaVersion"] == 39 and DASHBOARD["refresh"] == "30s"
 
@@ -108,6 +108,21 @@ def test_the_questions_asked_first_are_answered_by_words_and_by_colour() -> None
     for title in ("Longest wait", "Longest look", "Last sweep", "API requests left", "Failed looks (1 h)"):
         steps = top[title]["fieldConfig"]["defaults"]["thresholds"]["steps"]
         assert len(steps) >= 2, f"{title} turns colour when it matters"
+
+
+def test_headline_stats_read_now_and_show_no_data_when_the_service_is_gone() -> None:
+    """A stat over the range would keep showing the last value from before an outage."""
+    top = [p for p in panels() if p["type"] == "stat"]
+    assert len(top) == 8
+    for panel in top:
+        assert all(t.get("instant") for t in panel["targets"]), f"{panel['title']} must use an instant query"
+
+
+def test_the_restart_panel_does_not_claim_more_than_a_counter_reset_shows() -> None:
+    by_title = {p["title"]: p for p in panels()}
+    assert "Restarts (24 h)" not in by_title
+    panel = by_title["Counter resets (24 h)"]
+    assert "missed" in panel["description"], "say that a restart can go unseen"
 
 
 def test_each_chart_has_one_axis_and_a_series_has_the_same_colour_everywhere() -> None:

@@ -1,5 +1,5 @@
 {
-  "title": "Autopilot Service",
+  "title": "CI Fleet \u2014 Autopilot Service",
   "uid": "osac-autopilot",
   "schemaVersion": 39,
   "version": 1,
@@ -243,7 +243,7 @@
       },
       "options": {
         "colorMode": "background",
-        "graphMode": "area",
+        "graphMode": "none",
         "justifyMode": "center",
         "orientation": "auto",
         "textMode": "auto",
@@ -263,7 +263,9 @@
           },
           "expr": "max(autopilot_oldest_wait_seconds)",
           "legendFormat": "Longest wait",
-          "refId": "A"
+          "refId": "A",
+          "instant": true,
+          "range": false
         }
       ]
     },
@@ -310,7 +312,7 @@
       },
       "options": {
         "colorMode": "background",
-        "graphMode": "area",
+        "graphMode": "none",
         "justifyMode": "center",
         "orientation": "auto",
         "textMode": "auto",
@@ -330,7 +332,9 @@
           },
           "expr": "max(autopilot_longest_busy_seconds)",
           "legendFormat": "Longest look",
-          "refId": "A"
+          "refId": "A",
+          "instant": true,
+          "range": false
         }
       ]
     },
@@ -377,7 +381,7 @@
       },
       "options": {
         "colorMode": "background",
-        "graphMode": "area",
+        "graphMode": "none",
         "justifyMode": "center",
         "orientation": "auto",
         "textMode": "auto",
@@ -397,7 +401,9 @@
           },
           "expr": "max(autopilot_last_sweep_age_seconds)",
           "legendFormat": "Last sweep",
-          "refId": "A"
+          "refId": "A",
+          "instant": true,
+          "range": false
         }
       ]
     },
@@ -444,7 +450,7 @@
       },
       "options": {
         "colorMode": "background",
-        "graphMode": "area",
+        "graphMode": "none",
         "justifyMode": "center",
         "orientation": "auto",
         "textMode": "auto",
@@ -464,7 +470,9 @@
           },
           "expr": "min(autopilot_rate_remaining)",
           "legendFormat": "API requests left",
-          "refId": "A"
+          "refId": "A",
+          "instant": true,
+          "range": false
         }
       ]
     },
@@ -541,8 +549,8 @@
     {
       "id": 9,
       "type": "stat",
-      "title": "Restarts (24 h)",
-      "description": "How many times the task was replaced in the last day (a deploy, a failed health check, a stop). The history and the sweep make a restart cheap.",
+      "title": "Counter resets (24 h)",
+      "description": "Restarts of the service seen as a reset of its GitHub request counter in the last day (a deploy, a failed health check, a stop). A restart is missed if the new task makes more requests than the old one had made between two scrapes; the ECS service events and the log group are the full record.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -597,7 +605,7 @@
             "uid": "prometheus"
           },
           "expr": "sum(resets(autopilot_github_requests_total[24h])) or vector(0)",
-          "legendFormat": "Restarts (24 h)",
+          "legendFormat": "Counter resets (24 h)",
           "refId": "A",
           "instant": true,
           "range": false
