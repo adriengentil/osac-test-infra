@@ -53,28 +53,43 @@ groups:
 
   - name: workflow-queue
     rules:
-      # SustainedQueueBacklog -- queue depth stays at or above 5 runs for 10 minutes.
-      # Can indicate that runner capacity is insufficient to drain the queue.
+      # SustainedQueueBacklog -- queue depth stays at or above 15 runs for 30 minutes.
+      # Can indicate that runner capacity is insufficient to drain the queue. The
+      # depth is normally 1-4 and bursts of 5-10 are routine (p90 about 4, p95 about
+      # 11 over a week), so a lower bar or a shorter window only reports ordinary load.
       - alert: SustainedQueueBacklog
-        expr: github_actions_queued_runs_org >= 5
-        for: 10m
+        expr: github_actions_queued_runs_org >= 15
+        for: 30m
         labels:
           severity: warning
         annotations:
           summary: "Sustained queue backlog: {{ $value }} runs currently queued"
-          description: "The workflow queue depth for {{ $labels.org }} has stayed at or above 5 runs for 10 minutes."
+          description: "The workflow queue depth for {{ $labels.org }} has stayed at or above 15 runs for 30 minutes."
 
-      # HighQueueDepth -- queue depth stays at or above 10 runs for 10 minutes.
+      # HighQueueDepth -- queue depth stays at or above 30 runs for 30 minutes.
       - alert: HighQueueDepth
-        expr: github_actions_queued_runs_org >= 10
-        for: 10m
+        expr: github_actions_queued_runs_org >= 30
+        for: 30m
         labels:
           severity: critical
         annotations:
           summary: "High queue depth: {{ $value }} runs currently queued"
           description: >-
-            The workflow queue depth for {{ $labels.org }} has stayed at or above 10 runs for 10 minutes.
+            The workflow queue depth for {{ $labels.org }} has stayed at or above 30 runs for 30 minutes.
             Consider adding runners or investigating stuck jobs.
+
+      # QueuedRunWaitingTooLong -- the longest-waiting queued run (zombies excluded) has
+      # been waiting for a runner for more than an hour. What hurts is how long work
+      # waits, not how many runs are queued, so this catches a stuck or starved queue
+      # that a depth threshold misses.
+      - alert: QueuedRunWaitingTooLong
+        expr: github_actions_oldest_queued_run_age_seconds > 3600
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "A queued run has been waiting {{ $value | humanizeDuration }} for a runner"
+          description: "The longest-waiting queued run in {{ $labels.org }} has been queued for more than an hour. Check runner capacity and the Queue Depth panel for runs stuck behind it."
 
   - name: exporter-health
     rules:

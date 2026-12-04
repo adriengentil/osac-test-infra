@@ -157,3 +157,39 @@ tests:
             exp_annotations:
               summary: "The Autopilot app is low on GitHub API requests"
               description: "500 requests are left in the hour for osac-project; the service looks only at what events ask for until it resets."
+  # The queue alerts: a routine burst of 12 queued runs stays quiet; a depth of 20 held for
+  # more than 30 minutes warns (not yet critical); a run waiting over an hour warns on age.
+  - interval: 1m
+    input_series:
+      - series: 'github_actions_queued_runs_org{org="o"}'
+        values: '12x59 20x100'
+      - series: 'github_actions_oldest_queued_run_age_seconds{org="o"}'
+        values: '1800x59 4000x100'
+    alert_rule_test:
+      - eval_time: 50m
+        alertname: SustainedQueueBacklog
+        exp_alerts: []
+      - eval_time: 50m
+        alertname: QueuedRunWaitingTooLong
+        exp_alerts: []
+      - eval_time: 100m
+        alertname: SustainedQueueBacklog
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              org: o
+            exp_annotations:
+              summary: "Sustained queue backlog: 20 runs currently queued"
+              description: "The workflow queue depth for o has stayed at or above 15 runs for 30 minutes."
+      - eval_time: 100m
+        alertname: HighQueueDepth
+        exp_alerts: []
+      - eval_time: 100m
+        alertname: QueuedRunWaitingTooLong
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              org: o
+            exp_annotations:
+              summary: "A queued run has been waiting 1h 6m 40s for a runner"
+              description: "The longest-waiting queued run in o has been queued for more than an hour. Check runner capacity and the Queue Depth panel for runs stuck behind it."
