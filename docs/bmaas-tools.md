@@ -118,13 +118,14 @@ uv run python3 .github/scripts/reconcile-netbox-devices.py \
 ```
 
 Inside a cluster over plain HTTP (NetBox behind a service, token from
-the deployment), pass `--insecure`:
+the deployment); `--insecure` skips TLS verification for HTTPS
+endpoints with untrusted certificates:
 
 ```bash
 OSAC_NETBOX_URL=http://osac-infra-netbox.osac-infra.svc.cluster.local \
 OSAC_NETBOX_TOKEN="${NETBOX_TOKEN}" \
 uv run python3 .github/scripts/reconcile-netbox-devices.py \
-  --inventory-file "${HOME}/virtual-bmh-inventory.json" --insecure
+  --inventory-file "${HOME}/virtual-bmh-inventory.json"
 ```
 
 Per run:
