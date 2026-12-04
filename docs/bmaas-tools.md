@@ -118,8 +118,8 @@ uv run python3 .github/scripts/reconcile-netbox-devices.py \
 ```
 
 Inside a cluster over plain HTTP (NetBox behind a service, token from
-the deployment); `--insecure` skips TLS verification for HTTPS
-endpoints with untrusted certificates:
+the deployment). `--insecure` skips TLS verification unless
+`OSAC_NETBOX_CA_FILE` is set — the CA file takes precedence:
 
 ```bash
 OSAC_NETBOX_URL=http://osac-infra-netbox.osac-infra.svc.cluster.local \
