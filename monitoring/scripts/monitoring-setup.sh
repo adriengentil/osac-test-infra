@@ -801,6 +801,9 @@ if [[ "${MODE}" == "update-central" ]]; then
     # and the span rollup the ci-observe-spans timer runs.
     cp "${MONITORING_REPO_DIR}/scripts/ci_observe_phases.py" \
        "${MONITORING_HOME}/scripts/ci_observe_phases.py"
+    # The root-cause fingerprint core the trends and logs passes import.
+    cp "${MONITORING_REPO_DIR}/scripts/rc_fingerprint.py" \
+       "${MONITORING_HOME}/scripts/rc_fingerprint.py"
     cp "${MONITORING_REPO_DIR}/scripts/github_credentials.py" \
        "${MONITORING_HOME}/scripts/github_credentials.py"
     cp "${MONITORING_REPO_DIR}/scripts/ci_observe_insights.py" \
@@ -863,6 +866,10 @@ if [[ "${MODE}" == "update-central" ]]; then
        "${SYSTEMD_USER_DIR}/ci-observe-prs.service"
     cp "${MONITORING_REPO_DIR}/systemd/ci-observe-prs.timer" \
        "${SYSTEMD_USER_DIR}/ci-observe-prs.timer"
+    cp "${MONITORING_REPO_DIR}/systemd/ci-observe-prs-catchup.service" \
+       "${SYSTEMD_USER_DIR}/ci-observe-prs-catchup.service"
+    cp "${MONITORING_REPO_DIR}/systemd/ci-observe-prs-catchup.timer" \
+       "${SYSTEMD_USER_DIR}/ci-observe-prs-catchup.timer"
     cp "${MONITORING_REPO_DIR}/systemd/ci-observe-spans.service" \
        "${SYSTEMD_USER_DIR}/ci-observe-spans.service"
     cp "${MONITORING_REPO_DIR}/systemd/ci-observe-spans.timer" \
@@ -916,6 +923,7 @@ if [[ "${MODE}" == "update-central" ]]; then
     systemctl --user enable --now ci-observe-trends.timer
     systemctl --user enable --now ci-observe-logs.timer
     systemctl --user enable --now ci-observe-prs.timer
+    systemctl --user enable --now ci-observe-prs-catchup.timer
     systemctl --user enable --now ci-observe-spans.timer
     systemctl --user enable --now ci-observe-audit.timer
     systemctl --user enable --now ci-observe-alerts.timer
@@ -1104,6 +1112,9 @@ cp "${MONITORING_REPO_DIR}/scripts/ci_observe_history.py" \
    "${MONITORING_HOME}/scripts/ci_observe_history.py"
 cp "${MONITORING_REPO_DIR}/scripts/ci_observe_phases.py" \
    "${MONITORING_HOME}/scripts/ci_observe_phases.py"
+# The root-cause fingerprint core the trends and logs passes import.
+cp "${MONITORING_REPO_DIR}/scripts/rc_fingerprint.py" \
+   "${MONITORING_HOME}/scripts/rc_fingerprint.py"
 cp "${MONITORING_REPO_DIR}/scripts/github_credentials.py" \
    "${MONITORING_HOME}/scripts/github_credentials.py"
 cp "${MONITORING_REPO_DIR}/scripts/ci_observe_insights.py" \
@@ -1168,6 +1179,11 @@ if [[ "${MODE}" == "central" ]]; then
     cp "${MONITORING_REPO_DIR}/systemd/ci-observe-prs.timer" \
        "${SYSTEMD_USER_DIR}/ci-observe-prs.timer"
     info "Installed ci-observe-prs.service + .timer"
+    cp "${MONITORING_REPO_DIR}/systemd/ci-observe-prs-catchup.service" \
+       "${SYSTEMD_USER_DIR}/ci-observe-prs-catchup.service"
+    cp "${MONITORING_REPO_DIR}/systemd/ci-observe-prs-catchup.timer" \
+       "${SYSTEMD_USER_DIR}/ci-observe-prs-catchup.timer"
+    info "Installed ci-observe-prs-catchup.service + .timer"
     cp "${MONITORING_REPO_DIR}/systemd/ci-observe-spans.service" \
        "${SYSTEMD_USER_DIR}/ci-observe-spans.service"
     cp "${MONITORING_REPO_DIR}/systemd/ci-observe-spans.timer" \
@@ -1196,6 +1212,7 @@ if [[ "${MODE}" == "central" ]]; then
     systemctl --user enable ci-observe-trends.timer
     systemctl --user enable ci-observe-logs.timer
     systemctl --user enable ci-observe-prs.timer
+    systemctl --user enable ci-observe-prs-catchup.timer
     systemctl --user enable ci-observe-spans.timer
     systemctl --user enable ci-observe-audit.timer
     systemctl --user enable ci-observe-alerts.timer
@@ -1227,6 +1244,7 @@ CENTRAL_SERVICES=(
     "ci-observe-trends.timer"
     "ci-observe-logs.timer"
     "ci-observe-prs.timer"
+    "ci-observe-prs-catchup.timer"
     "ci-observe-spans.timer"
     "ci-observe-audit.timer"
     "ci-observe-alerts.timer"
