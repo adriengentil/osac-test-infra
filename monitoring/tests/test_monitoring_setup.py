@@ -193,6 +193,22 @@ def test_every_local_module_a_mounted_script_imports_is_mounted_too():
             assert not missing, f"{quadlet.name} mounts {script} but not {sorted(missing)}, which it imports"
 
 
+def test_a_script_mounted_by_two_containers_uses_the_shared_selinux_label():
+    """Z gives a file the private category of the last container to start, so
+    a second container that mounts the same file with Z locks the first one
+    out where SELinux enforces. A shared script needs the shared label z."""
+    labels: dict[str, dict[str, str]] = {}
+    for quadlet in sorted(QUADLETS.glob("*.container")):
+        for script, options in re.findall(
+            r"^Volume=%h/\.monitoring-server/scripts/([^:]+):[^:]+:(\S+)$", quadlet.read_text(), re.M
+        ):
+            labels.setdefault(script, {})[quadlet.name] = options
+    for script, mounts in labels.items():
+        if len(mounts) > 1:
+            private = [name for name, options in mounts.items() if "Z" in options.split(",")]
+            assert not private, f"{script} is mounted by {sorted(mounts)}; {private} label it with Z, use z"
+
+
 def test_every_container_of_the_exporter_image_runs_its_own_program():
     """The image's default command is the workflow exporter: a second
     container without Exec= ran a second exporter (the MCP container did)."""
