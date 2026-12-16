@@ -980,7 +980,7 @@ class TestRecordedSelection:
             ("caas/sanity", "sanity"),
             ("caas/regression", "regression"),
             ("bmaas", ""),
-            ("bmaas/sanity", "not TestBmaasNetworking"),
+            ("bmaas/sanity", "sanity"),
             ("bmaas/serial", "sanity"),
         ],
     )

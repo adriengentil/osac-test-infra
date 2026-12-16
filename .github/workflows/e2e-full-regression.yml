@@ -16,7 +16,7 @@ on:
   workflow_call:
     inputs:
       test-filter:
-        description: "pytest -k filter expression (optional). Combined with not TestBmaasNetworking."
+        description: "pytest -k filter expression (optional)."
         required: false
         type: string
         default: ""
