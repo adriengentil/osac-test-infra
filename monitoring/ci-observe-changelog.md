@@ -2,6 +2,21 @@
 
 The dated status log of the ci-observe stack, newest first: every entry speaks from its own date, and [`ci-observe.md`](ci-observe.md) is the current reference.
 
+## Status at 2026-12-16, the queue's membership
+
+Asked "what is in the merge queue right now", the tools answered about workflow runs: `ci_queue` said `queued: 0` while GitHub's queue page held nine entries, and a manual read of the running merge-group branches said five — the queue's front only, because a waiting entry has no runs at all. GitHub has no API for the queue's membership, so nothing could answer the question as asked. Now:
+
+- **`ci_queue` carries the entries.** The pull request store serves a `mode=queue` document: an entry is an open pull request whose last stored queue event is an add -- the add/removal events the ten-minute pass already collects, so the view is as fresh as the last pass. The rows are labeled `queue_entry`, the headline counts them, and the notes name the two populations: runs and entries are not the same thing, and neither is a proxy for the other.
+- **A refused read is a named gap, never a silent zero.** When the entries document cannot be read, the answer says the entries are unknown and keeps the runs numbers labeled as the other population.
+- The document's notes state the two ways the view can read low: an entry added since the last pass is not in the store yet, and an open pull request the backfill has never read holds no events at all.
+
+## Status at 2026-12-16, the ejection recount
+
+Asked "how many ejections from the queue in the last 24h", the store answered 4; GitHub's own events said 17, counted by exhaustively scanning every pull request updated in the window. Two faults, both fixed here and pinned by tests.
+
+- **The open pull requests were never fully discovered.** The open-queue path found open pull requests from the merge-group runs of the last six hours and refreshed them only within two hours of their last attempt. An entry ejected before any batch was built for it, or one whose last batch had aged out, never reached the store -- 13 of the 17 missed events sat on such pull requests. The discovery is now the open pull requests GitHub updated since the last pass: a pull request ejected today was updated today, so the updated_at listing is a complete population (validated against every merge-queue event of a week). A failed listing is logged, never treated as an empty queue.
+- **The merge's own bookkeeping removal was matched too loosely.** A removal within five minutes before the pull request's own merge was bookkeeping, whoever removed it -- so a person taking their entry out seconds before hand-merging it (#3155) read as bookkeeping, and a bot ejection followed by a hand merge seventeen seconds later (#935) would have too. The classifier is now `is_merge_bookkeeping`: GitHub's "merged" stamp; else the queue bot within two minutes of the merge with the merge attributed to the entry's last enqueuer -- every queue merge is, all 129 of a week. A person removing is always an ejection; the wider slack stands only for rows stored before the merger was read. Both observed edge cases (#935 hand-merged 17s after a bot ejection, #2677 merged by the queue 10s after its own removal) classify correctly.
+
 ## Status at 2026-11-22, the second round
 
 An agent working the install-failure incident through the MCP found the "why" layer degraded: the error-signature table unreadable, the run pages' failed tests answering 403, test results eleven hours stale, half the runs that ran their tests without stored results, the exporter timing out under a fan-out of thirteen questions, and `list_runs` showing 20 of 152 runs with no way to the rest. One fault drove most of it; all are fixed here, and each fix is pinned by a test.
